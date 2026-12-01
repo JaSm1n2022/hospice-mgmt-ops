@@ -419,12 +419,29 @@ function RevenueForecast(props) {
         patient.soc
       );
 
+      // Only show Year-To-Date data for the current year (avoids iterating
+      // month-by-month across a patient's entire multi-year history).
+      const yearStart = moment().startOf("year");
+
       // Track cumulative days from SOC
       let cumulativeDays = 0;
 
-      // Get all months between SOC and EOC (or current date)
+      // Get all months between SOC and EOC (or current date), limited to YTD
       let currentMonth = socDate.clone().startOf("month");
       const endMonth = eocDate.clone().startOf("month");
+
+      if (currentMonth.isBefore(yearStart)) {
+        // Compute days accrued before this year directly instead of
+        // looping through every prior month.
+        const priorPeriodEnd = moment.min(
+          eocDate,
+          yearStart.clone().subtract(1, "day")
+        );
+        if (priorPeriodEnd.isSameOrAfter(socDate, "day")) {
+          cumulativeDays = priorPeriodEnd.diff(socDate, "days") + 1;
+        }
+        currentMonth = yearStart.clone();
+      }
 
       while (currentMonth.isSameOrBefore(endMonth)) {
         const monthKey = currentMonth.format("YYYY-MM");
@@ -532,22 +549,17 @@ function RevenueForecast(props) {
         patient.soc
       );
 
-      // Accumulate days from SOC up to (but not including) the current month
+      // Accumulate days from SOC up to (but not including) the current month.
+      // Computed directly instead of looping month-by-month across the
+      // patient's entire history (which could be years of iterations).
       let cumulativeDays = 0;
-      let iterMonth = socDate.clone().startOf("month");
-
-      while (iterMonth.isBefore(currentMonthStart)) {
-        const monthStart = iterMonth.clone();
-        const monthEnd = iterMonth.clone().endOf("month");
-
-        const effStart = moment.max(socDate, monthStart);
-        // For prior months use actual EOC if patient already discharged
-        const effEnd = eocDate ? moment.min(eocDate, monthEnd) : monthEnd;
-
-        const days = effEnd.diff(effStart, "days") + 1;
-        if (days > 0) cumulativeDays += days;
-
-        iterMonth.add(1, "month");
+      if (socDate.isBefore(currentMonthStart)) {
+        const priorPeriodEnd = eocDate
+          ? moment.min(eocDate, currentMonthStart.clone().subtract(1, "day"))
+          : currentMonthStart.clone().subtract(1, "day");
+        if (priorPeriodEnd.isSameOrAfter(socDate, "day")) {
+          cumulativeDays = priorPeriodEnd.diff(socDate, "days") + 1;
+        }
       }
 
       // Current month: full calendar month, capped at EOC only if already discharged
