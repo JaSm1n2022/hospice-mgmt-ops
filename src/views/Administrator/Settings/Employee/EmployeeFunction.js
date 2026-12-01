@@ -20,12 +20,20 @@ import CardBody from "components/Card/CardBody.js";
 import Button from "components/CustomButtons/Button.js";
 import HospiceTable from "components/Table/HospiceTable";
 import { ImportExport, Print } from "@material-ui/icons";
+import AssignmentIcon from "@material-ui/icons/Assignment";
+import FindInPageIcon from "@material-ui/icons/FindInPage";
+import LocalHospitalIcon from "@material-ui/icons/LocalHospital";
+import SchoolIcon from "@material-ui/icons/School";
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
+import FactCheckIcon from "@material-ui/icons/AssignmentTurnedIn";
 import Helper from "utils/helper";
 import * as FileSaver from "file-saver";
 
 import EmployeeForm from "./components/Form";
 import PrintPersonnelListModal from "./components/PrintPersonnelListModal";
 import PrintRosterModal from "./components/PrintRosterModal";
+import PrintQualificationsModal from "./components/PrintQualificationsModal";
+import PrintScreenRecordsModal from "./components/PrintScreenRecordsModal";
 import { attemptToUpdateEmployee } from "store/actions/employeeAction";
 import { employeeListStateSelector } from "store/selectors/employeeSelector";
 import { employeeCreateStateSelector } from "store/selectors/employeeSelector";
@@ -110,6 +118,8 @@ function EmployeeFunction(props) {
   const [keywordValue, setKeywordValue] = useState("");
   const [isPersonnelListModalOpen, setIsPersonnelListModalOpen] = useState(false);
   const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
+  const [isQualificationsModalOpen, setIsQualificationsModalOpen] = useState(false);
+  const [isScreenRecordsModalOpen, setIsScreenRecordsModalOpen] = useState(false);
   const [checklistDataSource, setChecklistDataSource] = useState([]);
   const [isChecklistCollection, setIsChecklistCollection] = useState(true);
 
@@ -397,6 +407,24 @@ function EmployeeFunction(props) {
     filterRecordHandler(value);
     setKeywordValue(value);
   };
+  const qualificationsHandler = () => {
+    setIsQualificationsModalOpen(true);
+  };
+  const screenRecordsHandler = () => {
+    setIsScreenRecordsModalOpen(true);
+  };
+  const healthAndSafetyRecordsHandler = () => {
+    console.log("[Health and Safety Records] clicked");
+  };
+  const orientationAndCompetencyHandler = () => {
+    console.log("[Orientation and Competency] clicked");
+  };
+  const acknowledgmentsHandler = () => {
+    console.log("[Acknowledgments] clicked");
+  };
+  const personnelFileAuditHandler = () => {
+    console.log("[Personnel File Audit] clicked");
+  };
   const inputHandler = (e) => {
     if (e.target.name === "keywordValue") {
       setKeywordValue(e.target.value);
@@ -428,8 +456,14 @@ function EmployeeFunction(props) {
             </CardHeader>
             <CardBody>
               <GridContainer alignItems="center" style={{ paddingLeft: 12 }}>
-                <Grid item xs={12} md={6}>
-                  <div style={{ display: "inline-flex", gap: 10 }}>
+                <Grid item xs={12}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 10,
+                    }}
+                  >
                     <Button
                       color="info"
                       className={classes.marginRight}
@@ -465,17 +499,67 @@ function EmployeeFunction(props) {
                         <ImportExport className={classes.icons} /> Export Excel
                       </Button>
                     )}
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => qualificationsHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
+                    >
+                      <AssignmentIcon className={classes.icons} /> Qualifications
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => screenRecordsHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
+                    >
+                      <FindInPageIcon className={classes.icons} /> Screen Records
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => healthAndSafetyRecordsHandler()}
+                    >
+                      <LocalHospitalIcon className={classes.icons} /> Health and Safety Records
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => orientationAndCompetencyHandler()}
+                    >
+                      <SchoolIcon className={classes.icons} /> Orientation and Competency
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => acknowledgmentsHandler()}
+                    >
+                      <CheckCircleIcon className={classes.icons} /> Acknowledgments
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => personnelFileAuditHandler()}
+                    >
+                      <FactCheckIcon className={classes.icons} /> Personnel File Audit
+                    </Button>
                   </div>
                 </Grid>
 
                 <Grid
                   item
                   xs={12}
-                  md={6}
                   style={{
                     display: "flex",
                     justifyContent: "flex-end",
                     paddingRight: 20,
+                    marginTop: 10,
                   }}
                 >
                   <FilterTable
@@ -510,6 +594,22 @@ function EmployeeFunction(props) {
         <PrintRosterModal
           isOpen={isRosterModalOpen}
           onClose={() => setIsRosterModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isQualificationsModalOpen && (
+        <PrintQualificationsModal
+          isOpen={isQualificationsModalOpen}
+          onClose={() => setIsQualificationsModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isScreenRecordsModalOpen && (
+        <PrintScreenRecordsModal
+          isOpen={isScreenRecordsModalOpen}
+          onClose={() => setIsScreenRecordsModalOpen(false)}
           employeesData={dataSource}
           checklistsData={checklistDataSource}
         />

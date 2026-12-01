@@ -18,7 +18,7 @@ import HospiceTable from "components/Table/HospiceTable";
 import CustomSingleAutoComplete from "components/AutoComplete/CustomSingleAutoComplete";
 import moment from "moment";
 import { SupaContext } from "App";
-import { ACTION_STATUSES, QA_TYPE, DEFAULT_ITEM } from "utils/constants";
+import { ACTION_STATUSES, QA_TYPE, QA_STATUS, DEFAULT_ITEM } from "utils/constants";
 import TOAST from "modules/toastManager";
 import * as XLSX from "xlsx";
 import { pdf } from "@react-pdf/renderer";
@@ -87,6 +87,7 @@ function QAMonitoring(props) {
   const [isLoading, setIsLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [qaTypeFilter, setQaTypeFilter] = useState(DEFAULT_ITEM);
+  const [qaStatusFilter, setQaStatusFilter] = useState(DEFAULT_ITEM);
   const [selectedRows, setSelectedRows] = useState([]);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isChangeStatusModalOpen, setIsChangeStatusModalOpen] = useState(false);
@@ -262,6 +263,10 @@ function QAMonitoring(props) {
       filtered = filtered.filter((item) => item.qa_type === qaTypeFilter.value);
     }
 
+    if (qaStatusFilter && qaStatusFilter.value) {
+      filtered = filtered.filter((item) => item.qa_status === qaStatusFilter.value);
+    }
+
     if (searchText.trim()) {
       const lowerSearch = searchText.toLowerCase();
       filtered = filtered.filter((item) => {
@@ -274,7 +279,7 @@ function QAMonitoring(props) {
 
     setFilteredData(filtered);
     setSelectedRows([]); // Clear selection when filtering
-  }, [searchText, qaTypeFilter, dataSource]);
+  }, [searchText, qaTypeFilter, qaStatusFilter, dataSource]);
 
   // Handle patient list response
   useEffect(() => {
@@ -590,6 +595,20 @@ function QAMonitoring(props) {
                       }
                     }}
                     options={QA_TYPE}
+                  />
+                </Box>
+                <Box style={{ minWidth: 220 }}>
+                  <CustomSingleAutoComplete
+                    placeholder="Status"
+                    label="Status"
+                    value={qaStatusFilter}
+                    onSelectHandler={(item) => setQaStatusFilter(item || DEFAULT_ITEM)}
+                    onChangeHandler={(e) => {
+                      if (!e.target.value) {
+                        setQaStatusFilter(DEFAULT_ITEM);
+                      }
+                    }}
+                    options={QA_STATUS}
                   />
                 </Box>
                 <Box display="flex" gap={1}>

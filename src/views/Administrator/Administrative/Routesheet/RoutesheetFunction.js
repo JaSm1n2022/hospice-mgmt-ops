@@ -60,9 +60,13 @@ import Snackbar from "components/Snackbar/Snackbar";
 import AddAlert from "@material-ui/icons/AddAlert";
 import { pdf } from "@react-pdf/renderer";
 import RoutesheetPrintDocument from "./components/RoutesheetPrintDocument";
+import RoutesheetTimeInOutDocument from "./components/RoutesheetTimeInOutDocument";
+import RoutesheetTimeInOutV2Document from "./components/RoutesheetTimeInOutV2Document";
 import DisciplineWorkMatrixDocument from "./components/DisciplineWorkMatrixDocument";
 import NonComplianceReportDocument from "./components/NonComplianceReportDocument";
+import ClientNameModal from "./components/ClientNameModal";
 import PrintIcon from "@material-ui/icons/Print";
+import AccessTimeIcon from "@material-ui/icons/AccessTime";
 
 const styles = {
   cardCategoryWhite: {
@@ -148,6 +152,11 @@ function RoutesheetFunction(props) {
   const [isSubmitPayrollCollection, setIsSubmitPayrollCollection] = useState(true);
   const [workMatrixLoading, setWorkMatrixLoading] = useState(false);
   const [nonComplianceLoading, setNonComplianceLoading] = useState(false);
+  const [timeInOutLoading, setTimeInOutLoading] = useState(false);
+  const [timeInOutV2Loading, setTimeInOutV2Loading] = useState(false);
+  const [isClientNameModal, setIsClientNameModal] = useState(false);
+  const [pendingTimeInOutRows, setPendingTimeInOutRows] = useState([]);
+  const [timeInOutMode, setTimeInOutMode] = useState("v1");
 
   const createFormHandler = (data, mode) => {
     setItem(data);
@@ -779,6 +788,178 @@ function RoutesheetFunction(props) {
       );
     } finally {
       setPrintLoading(false);
+    }
+  };
+
+  const timeInOutHandler = () => {
+    // Get selected rows
+    const selectedRows = dataSource.filter((r) => r.isChecked);
+
+    if (selectedRows.length === 0) {
+      showNotification(
+        "Please select at least one row to print",
+        "warning"
+      );
+      return;
+    }
+
+    // Only include rows whose service type contains "Visit"
+    const visitRows = selectedRows.filter(
+      (row) => row.service && row.service.toLowerCase().includes("visit")
+    );
+
+    if (visitRows.length === 0) {
+      showNotification(
+        "No selected rows have a Visit service type",
+        "warning"
+      );
+      return;
+    }
+
+    setTimeInOutMode("v1");
+    setPendingTimeInOutRows(visitRows);
+    setIsClientNameModal(true);
+  };
+
+  const timeInOutV2Handler = () => {
+    // Get selected rows
+    const selectedRows = dataSource.filter((r) => r.isChecked);
+
+    if (selectedRows.length === 0) {
+      showNotification(
+        "Please select at least one row to print",
+        "warning"
+      );
+      return;
+    }
+
+    // Only include rows whose service type contains "Visit"
+    const visitRows = selectedRows.filter(
+      (row) => row.service && row.service.toLowerCase().includes("visit")
+    );
+
+    if (visitRows.length === 0) {
+      showNotification(
+        "No selected rows have a Visit service type",
+        "warning"
+      );
+      return;
+    }
+
+    setTimeInOutMode("v2");
+    setPendingTimeInOutRows(visitRows);
+    setIsClientNameModal(true);
+  };
+
+  const timeInOutClientNameConfirmHandler = async (clientName) => {
+    const isV2 = timeInOutMode === "v2";
+    const setLoading = isV2 ? setTimeInOutV2Loading : setTimeInOutLoading;
+    try {
+      setLoading(true);
+
+      const selectedRows = pendingTimeInOutRows;
+
+      // Load logo
+      const logoUrl =
+        "https://acwocotrngkeaxtzdzfz.supabase.co/storage/v1/object/public/images/headerdoc.png";
+      const logoBase64 = await Helper.getImageBase64(logoUrl);
+
+      let pdfDocument;
+
+      if (isV2) {
+        // V2: not grouped by employee/discipline - a single chronological
+        // list (by visit date) under one Patient header, so every
+        // discipline that visited (RN, CNA, MSW, etc.) shows up together.
+        const sortedRows = [...selectedRows].sort((a, b) => {
+          const dateA = a.timeIn ? moment(a.timeIn) : moment(0);
+          const dateB = b.timeIn ? moment(b.timeIn) : moment(0);
+          return dateA.diff(dateB);
+        });
+
+        pdfDocument = (
+          <RoutesheetTimeInOutV2Document
+            rows={sortedRows}
+            logoBase64={logoBase64}
+            clientName={clientName}
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+          />
+        );
+      } else {
+        // Group by employee (requestor)
+        const groupedByEmployee = {};
+
+        selectedRows.forEach((row) => {
+          const employeeName = row.requestor || "Unknown Employee";
+          const position = row.requestorTitle || "";
+
+          if (!groupedByEmployee[employeeName]) {
+            groupedByEmployee[employeeName] = {
+              employeeName,
+              position,
+              rows: [],
+            };
+          }
+
+          groupedByEmployee[employeeName].rows.push(row);
+        });
+
+        // Sort rows within each employee group
+        Object.keys(groupedByEmployee).forEach((employeeName) => {
+          const employeeData = groupedByEmployee[employeeName];
+          employeeData.rows.sort((a, b) => {
+            // Sort by Patient (patientCd)
+            const patientCompare = (a.patientCd || "").localeCompare(
+              b.patientCd || ""
+            );
+            if (patientCompare !== 0) return patientCompare;
+
+            // Then by Service
+            const serviceCompare = (a.service || "").localeCompare(
+              b.service || ""
+            );
+            if (serviceCompare !== 0) return serviceCompare;
+
+            // Then by Date (from timeIn)
+            const dateA = a.timeIn ? moment(a.timeIn) : moment(0);
+            const dateB = b.timeIn ? moment(b.timeIn) : moment(0);
+            return dateA.diff(dateB);
+          });
+        });
+
+        pdfDocument = (
+          <RoutesheetTimeInOutDocument
+            groupedData={groupedByEmployee}
+            logoBase64={logoBase64}
+            clientName={clientName}
+          />
+        );
+      }
+
+      const blob = await pdf(pdfDocument).toBlob();
+
+      // Create filename with date
+      const dateStr = moment().format("YYYY-MM-DD");
+      const filename = isV2
+        ? `time_in_out_v2_${dateStr}.pdf`
+        : `time_in_out_${dateStr}.pdf`;
+
+      // Download the PDF
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+
+      showNotification("Time In/Out PDF generated successfully", "success");
+    } catch (error) {
+      console.error("Error generating Time In/Out PDF:", error);
+      showNotification(
+        error.message || "Failed to generate PDF. Please try again.",
+        "danger"
+      );
+    } finally {
+      setLoading(false);
+      setPendingTimeInOutRows([]);
     }
   };
 
@@ -1456,6 +1637,40 @@ function RoutesheetFunction(props) {
                               </Button>
 
                               <Button
+                                onClick={timeInOutHandler}
+                                disabled={timeInOutLoading || bulkStatusLoading}
+                                variant="contained"
+                                style={{
+                                  backgroundColor: timeInOutLoading || bulkStatusLoading ? "#ccc" : "#ff9800",
+                                  color: "white",
+                                  fontSize: "12px",
+                                  fontWeight: 500,
+                                  height: "36px",
+                                  textTransform: "none",
+                                }}
+                              >
+                                <AccessTimeIcon style={{ marginRight: "5px", fontSize: "18px" }} />
+                                {timeInOutLoading ? "Generating..." : "Time In/Out"}
+                              </Button>
+
+                              <Button
+                                onClick={timeInOutV2Handler}
+                                disabled={timeInOutV2Loading || bulkStatusLoading}
+                                variant="contained"
+                                style={{
+                                  backgroundColor: timeInOutV2Loading || bulkStatusLoading ? "#ccc" : "#795548",
+                                  color: "white",
+                                  fontSize: "12px",
+                                  fontWeight: 500,
+                                  height: "36px",
+                                  textTransform: "none",
+                                }}
+                              >
+                                <AccessTimeIcon style={{ marginRight: "5px", fontSize: "18px" }} />
+                                {timeInOutV2Loading ? "Generating..." : "Time In/Out V2"}
+                              </Button>
+
+                              <Button
                                 onClick={generateWorkMatrixHandler}
                                 disabled={workMatrixLoading || bulkStatusLoading}
                                 variant="contained"
@@ -1543,6 +1758,14 @@ function RoutesheetFunction(props) {
         isOpen={isPayrollDueDateModal}
         onClose={() => setIsPayrollDueDateModal(false)}
         onConfirm={handlePayrollDueDateConfirm}
+      />
+      <ClientNameModal
+        isOpen={isClientNameModal}
+        onClose={() => {
+          setIsClientNameModal(false);
+          setPendingTimeInOutRows([]);
+        }}
+        onConfirm={timeInOutClientNameConfirmHandler}
       />
       <Snackbar
         place="tc"

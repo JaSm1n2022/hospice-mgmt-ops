@@ -104,6 +104,7 @@ const CHECKLIST_STRUCTURE = {
         extraFields: [
           { key: "number", label: "License Number", type: "text" },
           { key: "verifiedDate", label: "License Verified Date", type: "date" },
+          { key: "verifiedBy", label: "Verified By (Initials)", type: "text" },
         ],
       },
       { key: "diploma", label: "Diploma", hasExpiration: false },
@@ -287,6 +288,11 @@ const CHECKLIST_STRUCTURE = {
         hasExpiration: false,
         extraFields: [
           { key: "date", label: "Background Check Date", type: "date" },
+          { key: "checkType", label: "Check Type (e.g. FP)", type: "text" },
+          { key: "result", label: "Result on File", type: "text" },
+          { key: "oigAtHire", label: "OIG Check Date (at hire)", type: "date" },
+          { key: "samAtHire", label: "SAM Check Date (at hire)", type: "date" },
+          { key: "checkedBy", label: "Checked By (Initials)", type: "text" },
         ],
       },
     ],
