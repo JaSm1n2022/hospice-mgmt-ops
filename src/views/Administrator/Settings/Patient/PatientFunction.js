@@ -436,6 +436,26 @@ function PatientFunction(props) {
       setDataSource(found);
     }
   };
+  const filterByDateHandler = (dates) => {
+    const from = dates && dates.from;
+    const to = dates && dates.to;
+
+    if (!from || !to) {
+      setDataSource([...originalSource]);
+      return;
+    }
+
+    const start = moment(from).startOf("day");
+    const end = moment(to).endOf("day");
+
+    const found = (originalSource || []).filter((data) => {
+      if (!data.soc) return false;
+      const socDate = moment(data.soc);
+      return socDate.isSameOrAfter(start) && socDate.isSameOrBefore(end);
+    });
+
+    setDataSource(found);
+  };
   const onCheckboxSelectionHandler = (data, isAll, itemIsChecked) => {
     console.log("[data ALl]", data, isAll, itemIsChecked);
     let dtSource = [...dataSource];
@@ -1189,9 +1209,9 @@ function PatientFunction(props) {
                     <div style={{ width: "50%", marginLeft: 20, marginRight: 20 }}>
                       <FilterTable
                         filterRecordHandler={filterRecordHandler}
-                        isNoDate={true}
+                        filterByDateHandler={filterByDateHandler}
+                        dateRangeSelection=""
                         main={false}
-                        search={12}
                       />
                     </div>
                   </Grid>

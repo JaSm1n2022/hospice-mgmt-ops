@@ -432,6 +432,7 @@ function TrainingFunction(props) {
   const filterByDateHandler = (dates) => {
     setDateTo(dates.to);
     setDateFrom(dates.from);
+    if (!dates.from || !dates.to) return;
     props.listTraining({
       companyId: userProfile.companyId,
       from: moment(new Date(dates.from)).utc().format("YYYY-MM-DD"),

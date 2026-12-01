@@ -19,15 +19,26 @@ DATE_TYPE_SELECTION.forEach((c) => {
 
 const FilterTable = (props) => {
   const [keywordValue, setKeywordValue] = useState("");
+  const defaultDateRangeValue =
+    props.dateRangeSelection !== undefined ? props.dateRangeSelection : "thisMonth";
   const [dateSelected, setDateSelected] = useState(
-    dateOptions.find((d) => d.value === (props.dateRangeSelection || "thisMonth"))
+    dateOptions.find((d) => d.value === defaultDateRangeValue)
   );
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [isDateCustom, setIsDateCustom] = useState(false);
 
   useEffect(() => {
-    const dateRangeValue = props.dateRangeSelection || "thisMonth";
+    const dateRangeValue =
+      props.dateRangeSelection !== undefined ? props.dateRangeSelection : "thisMonth";
+
+    if (!dateRangeValue) {
+      setDateSelected(DEFAULT_ITEM);
+      setDateFrom("");
+      setDateTo("");
+      return;
+    }
+
     const dates = Helper.formatDateRangeByCriteriaV2(dateRangeValue);
     setDateSelected(
       dateOptions.find((d) => d.value === dateRangeValue)
@@ -79,6 +90,9 @@ const FilterTable = (props) => {
       setDateSelected(DEFAULT_ITEM);
       setDateFrom("");
       setDateTo("");
+      if (props.filterByDateHandler) {
+        props.filterByDateHandler({ from: "", to: "" });
+      }
     }
   };
 

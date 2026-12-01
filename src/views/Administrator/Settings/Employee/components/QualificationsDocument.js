@@ -377,7 +377,7 @@ export function buildQualificationsModel(employeesData, checklistsData, asOf) {
   return { asOf: reportDate, rows };
 }
 
-const QualificationsDocument = ({ employeesData, checklistsData, asOf }) => {
+export const QualificationsPages = ({ employeesData, checklistsData, asOf }) => {
   const { asOf: reportDate, rows } = buildQualificationsModel(
     employeesData,
     checklistsData,
@@ -385,11 +385,7 @@ const QualificationsDocument = ({ employeesData, checklistsData, asOf }) => {
   );
 
   return (
-    <Document
-      title={`HSP4-1B.01 Qualifications – ${fmtDate(reportDate)}`}
-      author="Haloes Touch Hospice Inc."
-    >
-      <Page size="LETTER" orientation="landscape" style={styles.page} wrap>
+    <Page size="LETTER" orientation="landscape" style={styles.page} wrap>
         <View style={styles.headerBar} fixed>
           <View style={styles.brandRow}>
             <Text style={styles.brandDark}>Haloes Touch</Text>
@@ -477,6 +473,21 @@ const QualificationsDocument = ({ employeesData, checklistsData, asOf }) => {
           />
         </View>
       </Page>
+  );
+};
+
+const QualificationsDocument = ({ employeesData, checklistsData, asOf }) => {
+  const reportDate = asOf || new Date();
+  return (
+    <Document
+      title={`HSP4-1B.01 Qualifications – ${fmtDate(reportDate)}`}
+      author="Haloes Touch Hospice Inc."
+    >
+      <QualificationsPages
+        employeesData={employeesData}
+        checklistsData={checklistsData}
+        asOf={asOf}
+      />
     </Document>
   );
 };

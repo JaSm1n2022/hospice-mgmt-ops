@@ -155,12 +155,15 @@ const ITEM_LABELS = {
   orientation: "Orientation",
   competency: "Competency Assessment",
   competencyEvaluation: "Competency Evaluation (Hands-on Skills)",
+  ninetyDayEval: "90-Day Evaluation",
   performanceEvaluations: "Performance Evaluations",
   contract: "Contract",
   confidentiality: "Confidentiality Agreement",
   eSig: "E-Signature Policy",
   fieldPractices: "Field Practices",
+  conflictOfInterest: "Conflict of Interest (8-004.A)",
   handbook: "Employee Handbook",
+  handbookReceipt: "Handbook Receipt",
   compliance: "Compliance Training",
   policies: "Company Policies",
   ppe: "PPE (Personal Protective Equipment)",
@@ -222,6 +225,12 @@ const ChecklistPrintAllDocument = ({ employeesData }) => {
 
     // Performance Evaluation - always show black border if missing (optional for all)
     if (itemKey === "performanceEvaluations") return true;
+
+    // 90-Day Evaluation - always show black border if missing (optional for all)
+    if (itemKey === "ninetyDayEval") return true;
+
+    // Conflict of Interest / Handbook Receipt - always show black border if missing (optional for all)
+    if (itemKey === "conflictOfInterest" || itemKey === "handbookReceipt") return true;
 
     // Normalize position for comparison (trim and case-insensitive)
     const normalizedPosition = employeePosition ? employeePosition.trim() : "";

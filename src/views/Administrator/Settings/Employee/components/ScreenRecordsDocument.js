@@ -305,7 +305,7 @@ export function buildScreenRecordsModel(employeesData, checklistsData, asOf) {
   return { asOf: reportDate, rows };
 }
 
-const ScreenRecordsDocument = ({ employeesData, checklistsData, asOf }) => {
+export const ScreenRecordsPages = ({ employeesData, checklistsData, asOf }) => {
   const { asOf: reportDate, rows } = buildScreenRecordsModel(
     employeesData,
     checklistsData,
@@ -314,10 +314,7 @@ const ScreenRecordsDocument = ({ employeesData, checklistsData, asOf }) => {
   const year = moment(reportDate).format("YYYY");
 
   return (
-    <Document
-      title={`HSP4-1B.01 Screen Records – ${fmtDate(reportDate)}`}
-      author="Haloes Touch Hospice Inc."
-    >
+    <>
       <Page size="LETTER" orientation="landscape" style={styles.page} wrap>
         <View style={styles.headerBar} fixed>
           <View style={styles.brandRow}>
@@ -442,6 +439,22 @@ const ScreenRecordsDocument = ({ employeesData, checklistsData, asOf }) => {
           />
         </View>
       </Page>
+    </>
+  );
+};
+
+const ScreenRecordsDocument = ({ employeesData, checklistsData, asOf }) => {
+  const reportDate = asOf || new Date();
+  return (
+    <Document
+      title={`HSP4-1B.01 Screen Records – ${fmtDate(reportDate)}`}
+      author="Haloes Touch Hospice Inc."
+    >
+      <ScreenRecordsPages
+        employeesData={employeesData}
+        checklistsData={checklistsData}
+        asOf={asOf}
+      />
     </Document>
   );
 };

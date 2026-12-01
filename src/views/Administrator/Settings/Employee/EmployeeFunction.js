@@ -26,6 +26,7 @@ import LocalHospitalIcon from "@material-ui/icons/LocalHospital";
 import SchoolIcon from "@material-ui/icons/School";
 import CheckCircleIcon from "@material-ui/icons/CheckCircle";
 import FactCheckIcon from "@material-ui/icons/AssignmentTurnedIn";
+import PictureAsPdfIcon from "@material-ui/icons/PictureAsPdf";
 import Helper from "utils/helper";
 import * as FileSaver from "file-saver";
 
@@ -34,6 +35,11 @@ import PrintPersonnelListModal from "./components/PrintPersonnelListModal";
 import PrintRosterModal from "./components/PrintRosterModal";
 import PrintQualificationsModal from "./components/PrintQualificationsModal";
 import PrintScreenRecordsModal from "./components/PrintScreenRecordsModal";
+import PrintHealthAndSafetyRecordsModal from "./components/PrintHealthAndSafetyRecordsModal";
+import PrintOrientationAndCompetencyModal from "./components/PrintOrientationAndCompetencyModal";
+import PrintAcknowledgmentsModal from "./components/PrintAcknowledgmentsModal";
+import PrintPersonnelFileAuditModal from "./components/PrintPersonnelFileAuditModal";
+import PrintHSP4_1B01Modal from "./components/PrintHSP4_1B01Modal";
 import { attemptToUpdateEmployee } from "store/actions/employeeAction";
 import { employeeListStateSelector } from "store/selectors/employeeSelector";
 import { employeeCreateStateSelector } from "store/selectors/employeeSelector";
@@ -120,6 +126,11 @@ function EmployeeFunction(props) {
   const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
   const [isQualificationsModalOpen, setIsQualificationsModalOpen] = useState(false);
   const [isScreenRecordsModalOpen, setIsScreenRecordsModalOpen] = useState(false);
+  const [isHealthAndSafetyRecordsModalOpen, setIsHealthAndSafetyRecordsModalOpen] = useState(false);
+  const [isOrientationAndCompetencyModalOpen, setIsOrientationAndCompetencyModalOpen] = useState(false);
+  const [isAcknowledgmentsModalOpen, setIsAcknowledgmentsModalOpen] = useState(false);
+  const [isPersonnelFileAuditModalOpen, setIsPersonnelFileAuditModalOpen] = useState(false);
+  const [isHSP4_1B01ModalOpen, setIsHSP4_1B01ModalOpen] = useState(false);
   const [checklistDataSource, setChecklistDataSource] = useState([]);
   const [isChecklistCollection, setIsChecklistCollection] = useState(true);
 
@@ -414,16 +425,19 @@ function EmployeeFunction(props) {
     setIsScreenRecordsModalOpen(true);
   };
   const healthAndSafetyRecordsHandler = () => {
-    console.log("[Health and Safety Records] clicked");
+    setIsHealthAndSafetyRecordsModalOpen(true);
   };
   const orientationAndCompetencyHandler = () => {
-    console.log("[Orientation and Competency] clicked");
+    setIsOrientationAndCompetencyModalOpen(true);
   };
   const acknowledgmentsHandler = () => {
-    console.log("[Acknowledgments] clicked");
+    setIsAcknowledgmentsModalOpen(true);
   };
   const personnelFileAuditHandler = () => {
-    console.log("[Personnel File Audit] clicked");
+    setIsPersonnelFileAuditModalOpen(true);
+  };
+  const hsp4_1B01Handler = () => {
+    setIsHSP4_1B01ModalOpen(true);
   };
   const inputHandler = (e) => {
     if (e.target.name === "keywordValue") {
@@ -522,6 +536,7 @@ function EmployeeFunction(props) {
                       color="primary"
                       className={classes.marginRight}
                       onClick={() => healthAndSafetyRecordsHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
                     >
                       <LocalHospitalIcon className={classes.icons} /> Health and Safety Records
                     </Button>
@@ -530,6 +545,7 @@ function EmployeeFunction(props) {
                       color="primary"
                       className={classes.marginRight}
                       onClick={() => orientationAndCompetencyHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
                     >
                       <SchoolIcon className={classes.icons} /> Orientation and Competency
                     </Button>
@@ -538,6 +554,7 @@ function EmployeeFunction(props) {
                       color="primary"
                       className={classes.marginRight}
                       onClick={() => acknowledgmentsHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
                     >
                       <CheckCircleIcon className={classes.icons} /> Acknowledgments
                     </Button>
@@ -546,8 +563,18 @@ function EmployeeFunction(props) {
                       color="primary"
                       className={classes.marginRight}
                       onClick={() => personnelFileAuditHandler()}
+                      disabled={!dataSource || dataSource.length === 0}
                     >
                       <FactCheckIcon className={classes.icons} /> Personnel File Audit
+                    </Button>
+
+                    <Button
+                      color="primary"
+                      className={classes.marginRight}
+                      onClick={() => hsp4_1B01Handler()}
+                      disabled={!dataSource || dataSource.length === 0}
+                    >
+                      <PictureAsPdfIcon className={classes.icons} /> HSP4-1B.01
                     </Button>
                   </div>
                 </Grid>
@@ -610,6 +637,46 @@ function EmployeeFunction(props) {
         <PrintScreenRecordsModal
           isOpen={isScreenRecordsModalOpen}
           onClose={() => setIsScreenRecordsModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isHealthAndSafetyRecordsModalOpen && (
+        <PrintHealthAndSafetyRecordsModal
+          isOpen={isHealthAndSafetyRecordsModalOpen}
+          onClose={() => setIsHealthAndSafetyRecordsModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isOrientationAndCompetencyModalOpen && (
+        <PrintOrientationAndCompetencyModal
+          isOpen={isOrientationAndCompetencyModalOpen}
+          onClose={() => setIsOrientationAndCompetencyModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isAcknowledgmentsModalOpen && (
+        <PrintAcknowledgmentsModal
+          isOpen={isAcknowledgmentsModalOpen}
+          onClose={() => setIsAcknowledgmentsModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isPersonnelFileAuditModalOpen && (
+        <PrintPersonnelFileAuditModal
+          isOpen={isPersonnelFileAuditModalOpen}
+          onClose={() => setIsPersonnelFileAuditModalOpen(false)}
+          employeesData={dataSource}
+          checklistsData={checklistDataSource}
+        />
+      )}
+      {isHSP4_1B01ModalOpen && (
+        <PrintHSP4_1B01Modal
+          isOpen={isHSP4_1B01ModalOpen}
+          onClose={() => setIsHSP4_1B01ModalOpen(false)}
           employeesData={dataSource}
           checklistsData={checklistDataSource}
         />

@@ -35,15 +35,15 @@ const C = {
 
 // Column widths (ungrouped: Discipline, Position, Srvc, Date, Time In, Time Out, Day, Signature, Comments)
 const W = {
-  discipline: "9%",
+  discipline: "14%",
   position: "10%",
   code: "10%",
   date: "9%",
   day: "5%",
   tin: "7%",
   tout: "7%",
-  sig: "15%",
-  cmt: "28%",
+  sig: "13%",
+  cmt: "25%",
 };
 
 // Positions whose full label is too long for the Position column -
@@ -55,6 +55,14 @@ const POSITION_ABBREV = {
 };
 
 const positionDisplay = (position) => POSITION_ABBREV[position] || position || "";
+
+// Collapse a space-delimited name down to just the first and last parts,
+// e.g. "Annaliza Sales Budde" -> "Annaliza Budde" (drops middle name(s)).
+const shortName = (name) => {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 2) return parts.join(" ");
+  return `${parts[0]} ${parts[parts.length - 1]}`;
+};
 
 const styles = StyleSheet.create({
   page: {
@@ -445,11 +453,14 @@ const RoutesheetTimeInOutV2Document = ({ rows, logoBase64, clientName, dateFrom,
           const timeOut = endTime ? moment(endTime).format("HH:mm") : "";
 
           // Actual service name (no code lookup)
-          const serviceName = row.service || "";
+          const serviceName =
+            (row.service || "").trim().toLowerCase() === "recertification visit"
+              ? "Recert Visit"
+              : row.service || "";
 
           // Who visited - shown in the Discipline column and used as
           // fallback signature text
-          const employeeName = row.requestor || "";
+          const employeeName = shortName(row.requestor || "");
 
           // Position = the recorded job title, abbreviated where too long
           const position = positionDisplay(row.requestorTitle);

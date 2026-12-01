@@ -145,6 +145,14 @@ const CHECKLIST_STRUCTURE = {
         hasExpiration: false,
       },
       {
+        key: "ninetyDayEval",
+        label: "90-Day Evaluation",
+        hasExpiration: false,
+        extraFields: [
+          { key: "date", label: "90-Day Evaluation Date", type: "date" },
+        ],
+      },
+      {
         key: "performanceEvaluations",
         label: "Performance Evaluations",
         hasExpiration: false,
@@ -182,7 +190,23 @@ const CHECKLIST_STRUCTURE = {
         label: "Field Practices Agreement",
         hasExpiration: false,
       },
+      {
+        key: "conflictOfInterest",
+        label: "Conflict of Interest (8-004.A)",
+        hasExpiration: false,
+        extraFields: [
+          { key: "date", label: "Conflict of Interest Signed Date", type: "date" },
+        ],
+      },
       { key: "handbook", label: "Employee Handbook", hasExpiration: false },
+      {
+        key: "handbookReceipt",
+        label: "Handbook Receipt",
+        hasExpiration: false,
+        extraFields: [
+          { key: "date", label: "Handbook Receipt Date", type: "date" },
+        ],
+      },
       {
         key: "compliance",
         label: "Compliance Agreement",
